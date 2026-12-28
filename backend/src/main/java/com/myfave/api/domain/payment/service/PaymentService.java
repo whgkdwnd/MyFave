@@ -632,7 +632,8 @@ public class PaymentService {
     public record ReconcileTarget(Long paymentId, String idempotencyKey, int totalPaymentPrice) {}
 
     // ── Reconciliation 스케줄러 (10분마다, 오케스트레이터: 건당 독립 트랜잭션) ──
-    @Scheduled(fixedDelay = 600_000)
+    // initial-delay-ms: 대용량 측정 중 정리 작업이 끼어들지 않게 첫 실행 시점을 조절 (기본 0 = 기동 직후)
+    @Scheduled(fixedDelay = 600_000, initialDelayString = "${payment.reconcile.initial-delay-ms:0}")
     public void reconcile() {
 
         // 미결제 건 탐색
