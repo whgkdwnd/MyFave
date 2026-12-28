@@ -24,6 +24,9 @@ services:
       - maintenance_work_mem=512MB
       - -c
       - max_wal_size=4GB
+      # 깊은 페이지의 디스크 정렬이 디스크를 다 채우지 않게 하는 안전장치 (프로세스당)
+      - -c
+      - temp_file_limit=5GB
     mem_limit: 4g
     shm_size: 1g
     volumes:

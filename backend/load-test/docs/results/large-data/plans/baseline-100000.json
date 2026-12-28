@@ -8,8 +8,8 @@
    "Total Cost": 6389.77,
    "Plan Rows": 20,
    "Plan Width": 277,
-   "Actual Startup Time": 25.574,
-   "Actual Total Time": 28.152,
+   "Actual Startup Time": 22.819,
+   "Actual Total Time": 25.115,
    "Actual Rows": 20,
    "Actual Loops": 1,
    "Shared Hit Blocks": 3991,
@@ -32,8 +32,8 @@
      "Total Cost": 15628.08,
      "Plan Rows": 79200,
      "Plan Width": 277,
-     "Actual Startup Time": 25.573,
-     "Actual Total Time": 28.148,
+     "Actual Startup Time": 22.818,
+     "Actual Total Time": 25.111,
      "Actual Rows": 20,
      "Actual Loops": 1,
      "Workers Planned": 2,
@@ -58,9 +58,9 @@
        "Total Cost": 5486.41,
        "Plan Rows": 39600,
        "Plan Width": 277,
-       "Actual Startup Time": 22.967,
-       "Actual Total Time": 22.968,
-       "Actual Rows": 14,
+       "Actual Startup Time": 20.294,
+       "Actual Total Time": 20.296,
+       "Actual Rows": 17,
        "Actual Loops": 3,
        "Sort Key": [
         "created_at DESC"
@@ -105,7 +105,7 @@
          "Plan Rows": 39600,
          "Plan Width": 277,
          "Actual Startup Time": 0.008,
-         "Actual Total Time": 10.5,
+         "Actual Total Time": 9.337,
          "Actual Rows": 31690,
          "Actual Loops": 3,
          "Filter": "(deleted_at IS NULL)",
@@ -140,9 +140,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 1.062,
+  "Planning Time": 0.933,
   "Triggers": [],
-  "Execution Time": 28.251
+  "Execution Time": 25.217
  },
  "list_deep": {
   "Plan": {
@@ -153,8 +153,8 @@
    "Total Cost": 12935.23,
    "Plan Rows": 20,
    "Plan Width": 277,
-   "Actual Startup Time": 110.838,
-   "Actual Total Time": 110.849,
+   "Actual Startup Time": 99.665,
+   "Actual Total Time": 99.676,
    "Actual Rows": 20,
    "Actual Loops": 1,
    "Shared Hit Blocks": 3920,
@@ -177,8 +177,8 @@
      "Total Cost": 13047.78,
      "Plan Rows": 95040,
      "Plan Width": 277,
-     "Actual Startup Time": 101.994,
-     "Actual Total Time": 108.65,
+     "Actual Startup Time": 90.706,
+     "Actual Total Time": 97.463,
      "Actual Rows": 50020,
      "Actual Loops": 1,
      "Sort Key": [
@@ -209,8 +209,8 @@
        "Total Cost": 4917,
        "Plan Rows": 95040,
        "Plan Width": 277,
-       "Actual Startup Time": 0.006,
-       "Actual Total Time": 29.231,
+       "Actual Startup Time": 0.005,
+       "Actual Total Time": 25.908,
        "Actual Rows": 95070,
        "Actual Loops": 1,
        "Filter": "(deleted_at IS NULL)",
@@ -242,9 +242,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 1.086,
+  "Planning Time": 0.941,
   "Triggers": [],
-  "Execution Time": 115.288
+  "Execution Time": 103.961
  },
  "list_count": {
   "Plan": {
@@ -257,8 +257,8 @@
    "Total Cost": 2711.5,
    "Plan Rows": 1,
    "Plan Width": 8,
-   "Actual Startup Time": 14.994,
-   "Actual Total Time": 14.999,
+   "Actual Startup Time": 15.158,
+   "Actual Total Time": 15.161,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Shared Hit Blocks": 262,
@@ -285,8 +285,8 @@
      "Total Cost": 2473.89,
      "Plan Rows": 95040,
      "Plan Width": 8,
-     "Actual Startup Time": 0.024,
-     "Actual Total Time": 8.566,
+     "Actual Startup Time": 0.023,
+     "Actual Total Time": 8.733,
      "Actual Rows": 95070,
      "Actual Loops": 1,
      "Heap Fetches": 0,
@@ -315,9 +315,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.622,
+  "Planning Time": 0.609,
   "Triggers": [],
-  "Execution Time": 15.04
+  "Execution Time": 15.199
  },
  "list_category": {
   "Plan": {
@@ -328,8 +328,8 @@
    "Total Cost": 5103.14,
    "Plan Rows": 20,
    "Plan Width": 277,
-   "Actual Startup Time": 24.349,
-   "Actual Total Time": 24.357,
+   "Actual Startup Time": 21.543,
+   "Actual Total Time": 21.55,
    "Actual Rows": 20,
    "Actual Loops": 1,
    "Shared Hit Blocks": 3934,
@@ -352,8 +352,8 @@
      "Total Cost": 5162.08,
      "Plan Rows": 23598,
      "Plan Width": 277,
-     "Actual Startup Time": 24.348,
-     "Actual Total Time": 24.353,
+     "Actual Startup Time": 21.542,
+     "Actual Total Time": 21.547,
      "Actual Rows": 20,
      "Actual Loops": 1,
      "Sort Key": [
@@ -384,8 +384,8 @@
        "Total Cost": 4475.15,
        "Plan Rows": 23598,
        "Plan Width": 277,
-       "Actual Startup Time": 1.99,
-       "Actual Total Time": 15.02,
+       "Actual Startup Time": 1.74,
+       "Actual Total Time": 13.532,
        "Actual Rows": 23561,
        "Actual Loops": 1,
        "Recheck Cond": "(((category_code)::text = 'TOP'::text) AND (deleted_at IS NULL))",
@@ -413,8 +413,8 @@
          "Total Cost": 257.28,
          "Plan Rows": 23598,
          "Plan Width": 0,
-         "Actual Startup Time": 1.358,
-         "Actual Total Time": 1.362,
+         "Actual Startup Time": 1.185,
+         "Actual Total Time": 1.188,
          "Actual Rows": 23561,
          "Actual Loops": 1,
          "Index Cond": "((category_code)::text = 'TOP'::text)",
@@ -447,9 +447,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.977,
+  "Planning Time": 0.947,
   "Triggers": [],
-  "Execution Time": 24.465
+  "Execution Time": 21.658
  },
  "list_popular": {
   "Plan": {
@@ -460,8 +460,8 @@
    "Total Cost": 4.07,
    "Plan Rows": 20,
    "Plan Width": 277,
-   "Actual Startup Time": 0.027,
-   "Actual Total Time": 0.139,
+   "Actual Startup Time": 0.032,
+   "Actual Total Time": 0.126,
    "Actual Rows": 20,
    "Actual Loops": 1,
    "Shared Hit Blocks": 22,
@@ -488,8 +488,8 @@
      "Total Cost": 17929.49,
      "Plan Rows": 95040,
      "Plan Width": 277,
-     "Actual Startup Time": 0.026,
-     "Actual Total Time": 0.136,
+     "Actual Startup Time": 0.031,
+     "Actual Total Time": 0.123,
      "Actual Rows": 20,
      "Actual Loops": 1,
      "Filter": "(deleted_at IS NULL)",
@@ -519,9 +519,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 1.017,
+  "Planning Time": 0.883,
   "Triggers": [],
-  "Execution Time": 0.2
+  "Execution Time": 0.169
  },
  "thumb_one": {
   "Plan": {
@@ -532,8 +532,8 @@
    "Total Cost": 5490.77,
    "Plan Rows": 1,
    "Plan Width": 108,
-   "Actual Startup Time": 9.909,
-   "Actual Total Time": 12.414,
+   "Actual Startup Time": 8.658,
+   "Actual Total Time": 10.871,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Workers Planned": 2,
@@ -561,8 +561,8 @@
      "Total Cost": 4490.67,
      "Plan Rows": 1,
      "Plan Width": 108,
-     "Actual Startup Time": 7.74,
-     "Actual Total Time": 7.741,
+     "Actual Startup Time": 6.808,
+     "Actual Total Time": 6.809,
      "Actual Rows": 0,
      "Actual Loops": 3,
      "Filter": "(is_main AND (product_id = 100000))",
@@ -593,9 +593,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.689,
+  "Planning Time": 0.547,
   "Triggers": [],
-  "Execution Time": 12.512
+  "Execution Time": 10.951
  },
  "detail": {
   "Plan": {
@@ -610,8 +610,8 @@
    "Total Cost": 8.31,
    "Plan Rows": 1,
    "Plan Width": 277,
-   "Actual Startup Time": 0.039,
-   "Actual Total Time": 0.041,
+   "Actual Startup Time": 0.041,
+   "Actual Total Time": 0.044,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Index Cond": "(product_id = 50000)",
@@ -639,9 +639,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.958,
+  "Planning Time": 0.894,
   "Triggers": [],
-  "Execution Time": 0.125
+  "Execution Time": 0.121
  },
  "detail_images": {
   "Plan": {
@@ -652,8 +652,8 @@
    "Total Cost": 5490.88,
    "Plan Rows": 2,
    "Plan Width": 108,
-   "Actual Startup Time": 10.298,
-   "Actual Total Time": 12.818,
+   "Actual Startup Time": 9.365,
+   "Actual Total Time": 11.63,
    "Actual Rows": 2,
    "Actual Loops": 1,
    "Sort Key": [
@@ -682,8 +682,8 @@
      "Total Cost": 5490.87,
      "Plan Rows": 2,
      "Plan Width": 108,
-     "Actual Startup Time": 6.088,
-     "Actual Total Time": 12.786,
+     "Actual Startup Time": 9.268,
+     "Actual Total Time": 11.586,
      "Actual Rows": 2,
      "Actual Loops": 1,
      "Workers Planned": 2,
@@ -711,8 +711,8 @@
        "Total Cost": 4490.67,
        "Plan Rows": 1,
        "Plan Width": 108,
-       "Actual Startup Time": 6.671,
-       "Actual Total Time": 8.037,
+       "Actual Startup Time": 5.966,
+       "Actual Total Time": 7.18,
        "Actual Rows": 1,
        "Actual Loops": 3,
        "Filter": "(product_id = 50000)",
@@ -745,9 +745,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.678,
+  "Planning Time": 0.645,
   "Triggers": [],
-  "Execution Time": 12.899
+  "Execution Time": 11.705
  },
  "my_orders": {
   "Plan": {
@@ -758,8 +758,8 @@
    "Total Cost": 13.77,
    "Plan Rows": 10,
    "Plan Width": 87,
-   "Actual Startup Time": 0.08,
-   "Actual Total Time": 0.096,
+   "Actual Startup Time": 0.039,
+   "Actual Total Time": 0.052,
    "Actual Rows": 10,
    "Actual Loops": 1,
    "Shared Hit Blocks": 10,
@@ -786,8 +786,8 @@
      "Total Cost": 6156.93,
      "Plan Rows": 4610,
      "Plan Width": 87,
-     "Actual Startup Time": 0.079,
-     "Actual Total Time": 0.094,
+     "Actual Startup Time": 0.038,
+     "Actual Total Time": 0.05,
      "Actual Rows": 10,
      "Actual Loops": 1,
      "Index Cond": "(user_id = 1)",
@@ -817,9 +817,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 1.082,
+  "Planning Time": 0.817,
   "Triggers": [],
-  "Execution Time": 0.142
+  "Execution Time": 0.094
  },
  "my_orders_count": {
   "Plan": {
@@ -832,8 +832,8 @@
    "Total Cost": 1702.31,
    "Plan Rows": 1,
    "Plan Width": 8,
-   "Actual Startup Time": 5.357,
-   "Actual Total Time": 5.361,
+   "Actual Startup Time": 4.642,
+   "Actual Total Time": 4.645,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Shared Hit Blocks": 1471,
@@ -858,8 +858,8 @@
      "Total Cost": 1690.77,
      "Plan Rows": 4610,
      "Plan Width": 8,
-     "Actual Startup Time": 0.871,
-     "Actual Total Time": 4.974,
+     "Actual Startup Time": 0.724,
+     "Actual Total Time": 4.312,
      "Actual Rows": 4620,
      "Actual Loops": 1,
      "Recheck Cond": "(user_id = 1)",
@@ -887,8 +887,8 @@
        "Total Cost": 138.99,
        "Plan Rows": 4610,
        "Plan Width": 0,
-       "Actual Startup Time": 0.672,
-       "Actual Total Time": 0.675,
+       "Actual Startup Time": 0.552,
+       "Actual Total Time": 0.555,
        "Actual Rows": 4620,
        "Actual Loops": 1,
        "Index Cond": "(user_id = 1)",
@@ -919,9 +919,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.729,
+  "Planning Time": 0.652,
   "Triggers": [],
-  "Execution Time": 5.461
+  "Execution Time": 4.734
  },
  "pending_count": {
   "Plan": {
@@ -934,8 +934,8 @@
    "Total Cost": 3682.24,
    "Plan Rows": 1,
    "Plan Width": 8,
-   "Actual Startup Time": 14.811,
-   "Actual Total Time": 14.814,
+   "Actual Startup Time": 13.038,
+   "Actual Total Time": 13.042,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Shared Hit Blocks": 2432,
@@ -960,8 +960,8 @@
      "Total Cost": 3682,
      "Plan Rows": 90,
      "Plan Width": 8,
-     "Actual Startup Time": 0.159,
-     "Actual Total Time": 14.791,
+     "Actual Startup Time": 0.146,
+     "Actual Total Time": 13.023,
      "Actual Rows": 100,
      "Actual Loops": 1,
      "Filter": "((payment_status)::text = 'PENDING'::text)",
@@ -991,9 +991,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.517,
+  "Planning Time": 0.435,
   "Triggers": [],
-  "Execution Time": 14.865
+  "Execution Time": 13.08
  },
  "reconcile_scan": {
   "Plan": {
@@ -1006,8 +1006,8 @@
    "Total Cost": 4432,
    "Plan Rows": 90,
    "Plan Width": 194,
-   "Actual Startup Time": 0.157,
-   "Actual Total Time": 14.815,
+   "Actual Startup Time": 0.138,
+   "Actual Total Time": 13.015,
    "Actual Rows": 100,
    "Actual Loops": 1,
    "Filter": "(((payment_status)::text = 'PENDING'::text) AND (created_at < (now() - '00:30:00'::interval)))",
@@ -1035,9 +1035,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.713,
+  "Planning Time": 0.601,
   "Triggers": [],
-  "Execution Time": 14.839
+  "Execution Time": 13.036
  },
  "payment_by_order": {
   "Plan": {
@@ -1050,8 +1050,8 @@
    "Total Cost": 3932,
    "Plan Rows": 1,
    "Plan Width": 194,
-   "Actual Startup Time": 12.512,
-   "Actual Total Time": 24.923,
+   "Actual Startup Time": 10.929,
+   "Actual Total Time": 21.789,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Filter": "(((payment_status)::text <> ALL ('{FAILED,CANCELLED}'::text[])) AND (orders_id = 50000))",
@@ -1079,9 +1079,9 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 1.069,
+  "Planning Time": 0.939,
   "Triggers": [],
-  "Execution Time": 24.94
+  "Execution Time": 21.815
  },
  "payment_by_pg_tx": {
   "Plan": {
@@ -1094,8 +1094,8 @@
    "Total Cost": 3682,
    "Plan Rows": 1,
    "Plan Width": 194,
-   "Actual Startup Time": 8.949,
-   "Actual Total Time": 17.895,
+   "Actual Startup Time": 7.712,
+   "Actual Total Time": 15.546,
    "Actual Rows": 1,
    "Actual Loops": 1,
    "Filter": "((pg_transaction_id)::text = 'SEED-TX-50001'::text)",
@@ -1123,8 +1123,8 @@
    "Temp Read Blocks": 0,
    "Temp Written Blocks": 0
   },
-  "Planning Time": 0.813,
+  "Planning Time": 0.595,
   "Triggers": [],
-  "Execution Time": 17.927
+  "Execution Time": 15.574
  }
 }

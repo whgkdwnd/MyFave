@@ -1,0 +1,15 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+list_first,3396.94,3226.80,3660.78,458,401281,Seq Scan
+list_deep,23966.51,14442.10,33378.17,746,400993,Seq Scan
+list_count,575.37,572.17,584.29,26001,0,Index Only Scan(idx_products_not_deleted)
+list_category,1672.48,1553.84,2315.49,1610,400129,Seq Scan
+list_popular,0.16,0.14,0.17,24,0,Index Scan(idx_products_like_count)
+thumb_one,1212.16,1031.41,1364.88,128,344700,Seq Scan
+detail,0.15,0.13,0.19,7,0,Index Scan(idx_products_not_deleted)
+detail_images,1235.03,1180.86,1811.76,1104,343836,Seq Scan
+my_orders,0.10,0.09,0.13,14,0,Index Scan(idx_orders_user_created)
+my_orders_count,157.30,155.37,193.73,74126,0,Bitmap Index Scan(idx_orders_user_created)
+pending_count,588.77,567.13,709.66,288,249068,Seq Scan
+reconcile_scan,578.87,565.86,584.16,1152,248204,Seq Scan
+payment_by_order,867.28,861.92,886.14,1440,247916,Seq Scan
+payment_by_pg_tx,673.75,646.03,812.55,2112,247244,Seq Scan
