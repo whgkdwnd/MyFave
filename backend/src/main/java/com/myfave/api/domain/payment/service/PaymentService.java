@@ -635,6 +635,8 @@ public class PaymentService {
     public record ReconcileTarget(Long paymentId, String idempotencyKey, int totalPaymentPrice) {}
 
     // ── Reconciliation 스케줄러 (10분마다, 오케스트레이터: 건당 독립 트랜잭션) ──
+    // NOT_SUPPORTED: 클래스 기본값(readOnly)이 걸리면 reconcileOne도 읽기 전용 트랜잭션에 합류해 결과를 저장하지 못한다
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     // initial-delay-ms: 대용량 측정 중 정리 작업이 끼어들지 않게 첫 실행 시점을 조절 (기본 0 = 기동 직후)
     @Scheduled(fixedDelay = 600_000, initialDelayString = "${payment.reconcile.initial-delay-ms:0}")
     public void reconcile() {

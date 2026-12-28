@@ -9,5 +9,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_products_latest
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_products_category_latest
     ON products (category_code, created_at DESC, product_id DESC) WHERE deleted_at IS NULL;
 
--- 인기순(like_count DESC, product_id DESC)은 추가하지 않는다:
--- 기존 idx_products_like_count로 0.22ms, 전용 인덱스(286MB)로 0.21ms — 1,000만 건 측정에서 이득이 없었다
+-- 인기순 — 좋아요 수가 같은 상품이 많으면 기존 idx_products_like_count로는 동률 전체를 읽고 정렬해야 한다
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_products_popular
+    ON products (like_count DESC, product_id DESC) WHERE deleted_at IS NULL;

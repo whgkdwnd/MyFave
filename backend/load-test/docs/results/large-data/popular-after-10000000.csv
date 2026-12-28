@@ -1,0 +1,4 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+list_popular,0.15,0.15,0.20,23,0,Index Scan(idx_products_popular)
+list_popular_ties,0.10,0.09,0.11,7,0,Index Scan(idx_products_popular)
+reconcile_batch,0.79,0.77,0.82,506,0,Index Scan(idx_payments_pending)

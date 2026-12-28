@@ -13,6 +13,8 @@ export const queries = (n, deepAnchor) => ({
   list_count: `select count(p.product_id) from products p where p.deleted_at is null`,
   list_category: `select ${P} from products p where p.category_code='TOP' and p.deleted_at is null order by p.created_at desc,p.product_id desc fetch first 20 rows only`,
   list_popular: `select ${P} from products p where p.deleted_at is null order by p.like_count desc,p.product_id desc fetch first 20 rows only`,
+  // 좋아요 0인 상품(약 24%)이 모두 동률인 구간 — 상위권만 재면 동률 정렬 비용이 드러나지 않는다
+  list_popular_ties: `select ${P} from products p where p.deleted_at is null order by p.like_count,p.product_id fetch first 20 rows only`,
   thumb_one: `select ${I} from product_images i where i.product_id=${n} and i.is_main`,
   detail: `select ${P} from products p where p.product_id=${n / 2} and p.deleted_at is null`,
   detail_images: `select ${I} from product_images i where i.product_id=${n / 2} order by i.sort_order`,
@@ -20,6 +22,7 @@ export const queries = (n, deepAnchor) => ({
   my_orders_count: `select count(o.orders_id) from orders o where o.user_id=1`,
   pending_count: `select count(y.payment_id) from payments y where y.payment_status='PENDING'`,
   reconcile_scan: `select y.* from payments y where y.payment_status='PENDING' and y.created_at < now() - interval '30 minutes'`,
+  reconcile_batch: `select y.* from payments y where y.payment_status='PENDING' and y.payment_id > 0 and y.created_at < now() - interval '30 minutes' order by y.payment_id fetch first 500 rows only`,
   payment_by_order: `select y.* from payments y where y.orders_id=${n / 2} and y.payment_status not in ('FAILED','CANCELLED')`,
   payment_by_pg_tx: `select y.* from payments y where y.pg_transaction_id='SEED-TX-${n / 2 + 1}'`,
 });

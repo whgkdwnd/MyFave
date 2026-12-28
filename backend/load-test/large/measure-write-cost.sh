@@ -18,7 +18,7 @@ PAYMENTS="INSERT INTO payments(created_at,updated_at,delivery_fee,discount_price
 SELECT now(),now(),delivery_fee,discount_price,'COST-'||payment_id,payment_method,payment_status,pg_fee,pg_provider,'COST-'||pg_transaction_id,refunded_amount,total_payment_price,total_product_price,orders_id FROM payments WHERE payment_id <= 100000;"
 insert_ms "" "$PRODUCTS" >/dev/null; insert_ms "" "$IMAGES" >/dev/null; insert_ms "" "$PAYMENTS" >/dev/null # 예열
 for run in 1 2 3; do
-  echo "products,without,$run,$(insert_ms 'DROP INDEX idx_products_latest, idx_products_category_latest;' "$PRODUCTS")"
+  echo "products,without,$run,$(insert_ms 'DROP INDEX idx_products_latest, idx_products_category_latest, idx_products_popular;' "$PRODUCTS")"
   echo "products,with,$run,$(insert_ms '' "$PRODUCTS")"
   echo "product_images,without,$run,$(insert_ms 'DROP INDEX idx_product_images_product;' "$IMAGES")"
   echo "product_images,with,$run,$(insert_ms '' "$IMAGES")"

@@ -1,0 +1,15 @@
+index,bytes,valid
+payments_pkey,256065536,t
+product_images_pkey,480681984,t
+products_pkey,256065536,t
+uk_payments_idempotency_key,553271296,t
+idx_products_not_deleted,244842496,t
+idx_products_category_not_deleted,70402048,t
+idx_products_like_count,88064000,t
+idx_product_images_product,636739584,t
+idx_products_latest,344481792,t
+idx_products_category_latest,468606976,t
+idx_products_popular,317956096,t
+idx_payments_pending,253952,t
+idx_payments_orders_id,231383040,t
+idx_payments_pg_tx,322420736,t
