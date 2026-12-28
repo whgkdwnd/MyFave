@@ -1,0 +1,2 @@
+{"label":"image-batch","n":10000000,"endpoint":"list_popular","vus":10,"requests":113,"rps":5.28,"p50":1805.7,"p95":2718.1,"p99":3048.7,"max":3187.8,"error_rate":0}
+{"label":"image-batch","n":10000000,"endpoint":"list_first","vus":10,"requests":14,"rps":0.6,"p50":12591.6,"p95":23309,"p99":23350.1,"max":23360.4,"error_rate":0}

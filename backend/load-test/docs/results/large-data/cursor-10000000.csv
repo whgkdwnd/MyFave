@@ -1,0 +1,3 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+cursor_first,0.12,0.12,0.15,5,0,Index Scan(idx_products_latest)
+cursor_deep,0.13,0.12,0.17,7,0,Index Scan(idx_products_latest)

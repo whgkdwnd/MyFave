@@ -1,0 +1,2 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+list_category,0.09,0.09,0.12,8,0,Index Scan(idx_products_category_latest)

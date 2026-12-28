@@ -11,6 +11,7 @@ import com.myfave.api.domain.product.service.ProductLikeService;
 import com.myfave.api.domain.product.service.ProductService;
 import com.myfave.api.domain.product.service.ProductViewService;
 import com.myfave.api.global.common.ApiResponse;
+import com.myfave.api.global.common.CursorResponse;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -44,6 +45,15 @@ public class ProductController {
             @RequestParam(required = false) String sort) {
         ProductListResponse response = productService.getProducts(categoryCode, page, size, sort);
         return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    // 3-1-2. 상품 목록 커서 조회 (최신순, 무한 스크롤용 — 전체 개수 없음)
+    @GetMapping("/cursor")
+    public ResponseEntity<ApiResponse<CursorResponse<ProductResponse>>> getProductsByCursor(
+            @RequestParam(required = false) CategoryCode categoryCode,
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(ApiResponse.ok(productService.getProductsByCursor(categoryCode, cursor, size)));
     }
 
     // 3-2. 상품 상세 조회 (공개 — 로그인 시 userId로 liked 계산, 비로그인 null)

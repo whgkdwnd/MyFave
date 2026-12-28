@@ -12,6 +12,7 @@ import com.myfave.api.domain.product.repository.ProductLikeRepository;
 import com.myfave.api.domain.product.repository.ProductRepository;
 import com.myfave.api.domain.user.entity.User;
 import com.myfave.api.domain.user.repository.UserRepository;
+import com.myfave.api.global.common.CursorResponse;
 import com.myfave.api.global.error.CustomException;
 import com.myfave.api.global.error.ErrorCode;
 import com.myfave.api.global.util.S3UploadService;
@@ -25,12 +26,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductService {
+
+    private static final int MAX_PAGE_SIZE = 100;
+    private static final ZonedDateTime FIRST_PAGE_ANCHOR = ZonedDateTime.parse("9999-12-31T00:00:00Z");
+    private static final Set<String> SORTABLE_FIELDS = Set.of("createdAt", "likeCount");
 
     private final ProductRepository productRepository; //상품 데이터
     private final ProductImageRepository productImageRepository; //이미지 데이터
@@ -45,7 +54,7 @@ public class ProductService {
     // 3-1. 상품 목록 조회
     public ProductListResponse getProducts(CategoryCode categoryCode, int page, int size, String sort) {
         Sort sorting = resolveSort(sort);
-        Pageable pageable = PageRequest.of(page, size, sorting);
+        Pageable pageable = PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE), sorting);
 
         Page<Product> productPage;
         //1. 카테고리가 없거나 all 이면 전체에서 꺼내기
@@ -56,14 +65,37 @@ public class ProductService {
             productPage = productRepository.findByCategoryCodeAndDeletedAtIsNull(categoryCode, pageable);
         }
         // 꺼낸 상품에 각각 대표 이미지 붙이기
-        Page<ProductResponse> responsePage = productPage.map(product -> {
-            String thumbnailUrl = productImageRepository.findByProductAndIsMainTrue(product)
-                    .map(ProductImage::getImageUrl)
-                    .orElse(null);
-            return ProductResponse.from(product, thumbnailUrl);
-        });
+        Map<Long, String> thumbnails = findThumbnails(productPage.getContent());
+        Page<ProductResponse> responsePage = productPage.map(product ->
+                ProductResponse.from(product, thumbnails.get(product.getProductId())));
 
         return ProductListResponse.from(responsePage);
+    }
+
+    // 3-1-2. 상품 목록 커서 조회 (최신순)
+    public CursorResponse<ProductResponse> getProductsByCursor(CategoryCode categoryCode, Long cursor, int size) {
+        // 첫 페이지는 어떤 상품보다도 뒤인 시각을 기준점으로 삼는다
+        ZonedDateTime createdAt = FIRST_PAGE_ANCHOR;
+        long productId = Long.MAX_VALUE;
+        if (cursor != null) {
+            createdAt = productRepository.findCreatedAtById(cursor)
+                    .orElseThrow(() -> new CustomException(ErrorCode.COMMON_INVALID_INPUT));
+            productId = cursor;
+        }
+
+        // hasNext 판별 위해 1개 더 조회
+        int limit = Math.clamp(size, 1, MAX_PAGE_SIZE);
+        List<Product> rows = categoryCode == null || categoryCode == CategoryCode.ALL
+                ? productRepository.findLatestBefore(createdAt, productId, limit + 1)
+                : productRepository.findLatestBeforeInCategory(categoryCode.name(), createdAt, productId, limit + 1);
+
+        boolean hasNext = rows.size() > limit;
+        List<Product> products = hasNext ? rows.subList(0, limit) : rows;
+        Map<Long, String> thumbnails = findThumbnails(products);
+        List<ProductResponse> items = products.stream()
+                .map(product -> ProductResponse.from(product, thumbnails.get(product.getProductId())))
+                .toList();
+        return CursorResponse.of(items, hasNext ? products.get(limit - 1).getProductId() : null, hasNext);
     }
 
     // 3-2. 상품 상세 조회 (userId: 비로그인 시 null → liked=false)
@@ -202,18 +234,28 @@ public class ProductService {
         }
     }
 
-    // 정렬 파라미터("price,asc" 등)를 JPA Sort 객체로 변환 (기본값: 최신순)
+    // 상품 ID → 대표 이미지 URL. 상품 수와 관계없이 쿼리 1번 (대표 이미지가 없는 상품은 맵에 없음)
+    private Map<Long, String> findThumbnails(List<Product> products) {
+        if (products.isEmpty()) {
+            return Map.of();
+        }
+        return productImageRepository.findByProductInAndIsMainTrue(products).stream()
+                .collect(Collectors.toMap(
+                        image -> image.getProduct().getProductId(),
+                        ProductImage::getImageUrl,
+                        (first, ignored) -> first)); // 대표가 둘 이상 등록돼 있어도 목록은 실패하지 않게
+    }
+
+    // 정렬 파라미터("likeCount,desc" 등)를 JPA Sort 객체로 변환 (기본값: 최신순)
+    // 인덱스가 받쳐주는 필드만 허용 — 그 외 필드는 전체 정렬이 필요해 대용량에서 장애로 이어진다
+    // productId 보조 정렬: 값이 같은 상품의 순서를 고정해 페이지 사이 중복·누락을 막는다
     private Sort resolveSort(String sort) {
-        if (sort == null || sort.isBlank()) {
-            return Sort.by(Sort.Direction.DESC, "createdAt");
+        String[] parts = sort == null ? new String[0] : sort.split(",");
+        String field = parts.length == 2 ? parts[0].trim() : "";
+        if (!SORTABLE_FIELDS.contains(field)) {
+            return Sort.by(Sort.Direction.DESC, "createdAt", "productId");
         }
-        String[] parts = sort.split(",");
-        if (parts.length != 2) {
-            return Sort.by(Sort.Direction.DESC, "createdAt");
-        }
-        String field = parts[0].trim();
-        String direction = parts[1].trim().toLowerCase();
-        Sort.Direction dir = "asc".equals(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
-        return Sort.by(dir, field);
+        Sort.Direction dir = "asc".equalsIgnoreCase(parts[1].trim()) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return Sort.by(dir, field, "productId");
     }
 }

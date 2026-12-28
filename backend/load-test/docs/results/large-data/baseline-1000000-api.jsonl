@@ -1,0 +1,6 @@
+{"label":"baseline","n":1000000,"endpoint":"list_deep","vus":1,"requests":9,"rps":0.42,"p50":2323.3,"p95":2543.7,"p99":2601,"max":2615.3,"error_rate":0}
+{"label":"baseline","n":1000000,"endpoint":"list_first","requests":20,"rps":0.84,"p50":10494.6,"p95":14659.9,"p99":16370.8,"max":16798.5,"error_rate":0}
+{"label":"baseline","n":1000000,"endpoint":"list_category","requests":20,"rps":0.82,"p50":11304.9,"p95":14047.2,"p99":14105.8,"max":14120.4,"error_rate":0}
+{"label":"baseline","n":1000000,"endpoint":"list_popular","requests":20,"rps":0.88,"p50":10856.5,"p95":11966.5,"p99":12112.5,"max":12149,"error_rate":0}
+{"label":"baseline","n":1000000,"endpoint":"detail","requests":355,"rps":17.33,"p50":516.1,"p95":911.4,"p99":1146.8,"max":1271.9,"error_rate":0}
+{"label":"baseline","n":1000000,"endpoint":"my_orders","requests":3920,"rps":193.87,"p50":44.5,"p95":77.3,"p99":173.4,"max":953.2,"error_rate":0}

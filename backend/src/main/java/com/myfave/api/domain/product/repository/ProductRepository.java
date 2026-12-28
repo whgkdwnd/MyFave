@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,6 +32,27 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // 상품 목록 조회 (Soft Delete 제외, 특정 카테고리)
     Page<Product> findByCategoryCodeAndDeletedAtIsNull(CategoryCode categoryCode, Pageable pageable);
+
+    // 커서(키셋) 목록 — (생성 시각, ID)가 기준보다 뒤인 상품을 최신순으로 limit개
+    // OFFSET·COUNT가 없어 몇 번째 페이지든 인덱스에서 limit개만 읽는다 (idx_products_latest)
+    // 행 비교 (a, b) < (x, y)를 인덱스 시작점으로 쓰기 위해 네이티브 쿼리 사용
+    @Query(value = "SELECT * FROM products WHERE deleted_at IS NULL "
+            + "AND (created_at, product_id) < (:createdAt, :productId) "
+            + "ORDER BY created_at DESC, product_id DESC LIMIT :limit", nativeQuery = true)
+    List<Product> findLatestBefore(@Param("createdAt") ZonedDateTime createdAt,
+                                   @Param("productId") Long productId, @Param("limit") int limit);
+
+    // 위와 같고 카테고리만 한정 (idx_products_category_latest)
+    @Query(value = "SELECT * FROM products WHERE deleted_at IS NULL AND category_code = :categoryCode "
+            + "AND (created_at, product_id) < (:createdAt, :productId) "
+            + "ORDER BY created_at DESC, product_id DESC LIMIT :limit", nativeQuery = true)
+    List<Product> findLatestBeforeInCategory(@Param("categoryCode") String categoryCode,
+                                             @Param("createdAt") ZonedDateTime createdAt,
+                                             @Param("productId") Long productId, @Param("limit") int limit);
+
+    // 커서 상품의 생성 시각 — 페이지를 넘기는 사이 삭제된 상품도 기준점으로 쓸 수 있게 삭제 여부는 보지 않는다
+    @Query("SELECT p.createdAt FROM Product p WHERE p.productId = :id")
+    Optional<ZonedDateTime> findCreatedAtById(@Param("id") Long id);
 
     // 상품 상세 조회 (Soft Delete 제외)
     Optional<Product> findByProductIdAndDeletedAtIsNull(Long productId);

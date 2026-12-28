@@ -1,0 +1,50 @@
+# 대용량 데이터 실험 전용 — 개발용 5432/6379 및 볼륨과 완전히 분리
+name: myfave-large
+
+services:
+  postgres:
+    container_name: myfave-large-postgres
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: myfave_large
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # 규모별 비교를 위해 모든 단계에서 같은 값을 유지한다
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_wal_size=4GB
+      # 깊은 페이지의 디스크 정렬이 디스크를 다 채우지 않게 하는 안전장치 (프로세스당)
+      - -c
+      - temp_file_limit=5GB
+    mem_limit: 4g
+    shm_size: 1g
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d myfave_large"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    container_name: myfave-large-redis
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:

@@ -1,0 +1,3 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+list_popular,0.28,0.26,0.33,36,0,Index Scan(idx_products_like_count)
+list_popular_ties,9934.95,9644.16,10635.04,11120,403081,Index Scan(idx_products_like_count)

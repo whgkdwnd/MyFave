@@ -3,6 +3,7 @@ package com.myfave.api.domain.payment.repository;
 import com.myfave.api.domain.order.entity.Order;
 import com.myfave.api.domain.payment.entity.Payment;
 import com.myfave.api.domain.payment.entity.PaymentStatus;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,9 +28,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     Optional<Payment> findByPgTransactionId(String pgTransactionId);
 
-    // Reconciliation: 특정 상태 + 생성시각 기준 조회
-    List<Payment> findByPaymentStatusAndCreatedAtBefore(PaymentStatus status, ZonedDateTime threshold);
+    // Reconciliation: 기준 시각 이전 PENDING을 ID순으로 limit건 (afterId 다음부터)
+    // 상태를 파라미터가 아닌 상수로 써야 부분 인덱스 idx_payments_pending을 확실히 탄다
+    @Query("SELECT p FROM Payment p WHERE p.paymentStatus = PaymentStatus.PENDING "
+            + "AND p.paymentId > :afterId AND p.createdAt < :threshold ORDER BY p.paymentId")
+    List<Payment> findPendingBefore(@Param("threshold") ZonedDateTime threshold, @Param("afterId") Long afterId, Limit limit);
 
     // myfave.payment.pending.gauge: 현재 PENDING 결제 적체량 관측
-    long countByPaymentStatus(PaymentStatus status);
+    @Query("SELECT COUNT(p) FROM Payment p WHERE p.paymentStatus = PaymentStatus.PENDING")
+    long countPending();
 }

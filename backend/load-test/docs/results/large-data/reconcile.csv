@@ -1,0 +1,9 @@
+version,metric,value
+before,seconds_run1,11.402745541
+before,seconds_run2,13.58522275
+before,seconds_run3,12.181673125
+before,max_live_payment_objects,10000
+after,seconds_run1,15.62247275
+after,seconds_run2,14.820315167
+after,seconds_run3,14.745328708
+after,max_live_payment_objects,1
