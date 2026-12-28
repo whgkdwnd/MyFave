@@ -1,6 +1,5 @@
 package com.myfave.api.global.config;
 
-import com.myfave.api.domain.payment.entity.PaymentStatus;
 import com.myfave.api.domain.payment.repository.PaymentRepository;
 import com.myfave.api.domain.product.repository.ProductRepository;
 import io.micrometer.core.instrument.Gauge;
@@ -64,7 +63,7 @@ public class MetricsConfig {
     }
 
     private double countPendingPayments(PaymentRepository repo) {
-        return repo.countByPaymentStatus(PaymentStatus.PENDING);
+        return repo.countPending();
     }
 
     private double sumLoadtestStock(ProductRepository repo) {

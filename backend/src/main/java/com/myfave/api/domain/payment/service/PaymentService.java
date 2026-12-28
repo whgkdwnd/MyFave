@@ -35,6 +35,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Limit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -59,6 +60,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PaymentService {
+
+    private static final int RECONCILE_BATCH_SIZE = 500;
 
     private static final int DELIVERY_FEE = 3000;
 
@@ -636,31 +639,39 @@ public class PaymentService {
     @Scheduled(fixedDelay = 600_000, initialDelayString = "${payment.reconcile.initial-delay-ms:0}")
     public void reconcile() {
 
-        // 미결제 건 탐색
         ZonedDateTime threshold = ZonedDateTime.now().minusMinutes(30);
-        List<ReconcileTarget> targets = self.findPendingReconcileTargets(threshold);
+        long lastPaymentId = 0L;
+        int processed = 0;
+        List<ReconcileTarget> targets;
 
-        if (targets.isEmpty()) return;
-
-        log.info("[Reconciliation] PENDING 결제 {} 건 처리 시작", targets.size());
-
-        for (ReconcileTarget target : targets) {
-            try {
-                // PG사에 결제 진위 여부 확인
-                PortOnePaymentInfo pgInfo = paymentProvider.getPaymentInfo(target.idempotencyKey());
-                // 상태 동기화 및 수습
-                self.reconcileOne(target.paymentId(), target.totalPaymentPrice(), pgInfo);
-            } catch (Exception e) {
-                log.warn("[Reconciliation] 조회 실패: paymentId={}, error={}", target.paymentId(), e.getMessage());
+        // 묶음 단위로 조회 — 적체가 아무리 커도 메모리에는 RECONCILE_BATCH_SIZE건만 올린다
+        // 처리 후에도 PENDING으로 남는 건(금액 불일치·PG 장애)을 다시 집지 않도록 마지막 ID 다음부터 이어간다
+        do {
+            targets = self.findPendingReconcileTargets(threshold, lastPaymentId, RECONCILE_BATCH_SIZE);
+            for (ReconcileTarget target : targets) {
+                try {
+                    // PG사에 결제 진위 여부 확인
+                    PortOnePaymentInfo pgInfo = paymentProvider.getPaymentInfo(target.idempotencyKey());
+                    // 상태 동기화 및 수습
+                    self.reconcileOne(target.paymentId(), target.totalPaymentPrice(), pgInfo);
+                } catch (Exception e) {
+                    log.warn("[Reconciliation] 조회 실패: paymentId={}, error={}", target.paymentId(), e.getMessage());
+                }
+                lastPaymentId = target.paymentId();
             }
+            processed += targets.size();
+        } while (targets.size() == RECONCILE_BATCH_SIZE);
+
+        if (processed > 0) {
+            log.info("[Reconciliation] PENDING 결제 {} 건 처리 완료", processed);
         }
     }
 
     // 미결제 건 탐색
     @Transactional(readOnly = true)
-    public List<ReconcileTarget> findPendingReconcileTargets(ZonedDateTime threshold) {
+    public List<ReconcileTarget> findPendingReconcileTargets(ZonedDateTime threshold, long afterPaymentId, int limit) {
         return paymentRepository
-                .findByPaymentStatusAndCreatedAtBefore(PaymentStatus.PENDING, threshold)
+                .findPendingBefore(threshold, afterPaymentId, Limit.of(limit))
                 .stream()
                 .map(p -> new ReconcileTarget(p.getPaymentId(), p.getIdempotencyKey(), p.getTotalPaymentPrice()))
                 .toList();

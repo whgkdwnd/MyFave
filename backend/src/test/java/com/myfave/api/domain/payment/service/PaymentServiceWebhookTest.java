@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Limit;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.ZonedDateTime;
@@ -220,10 +221,10 @@ class PaymentServiceWebhookTest {
         ReflectionTestUtils.setField(p2, "paymentId", 2L);
 
         ZonedDateTime threshold = ZonedDateTime.now().minusMinutes(30);
-        when(paymentRepository.findByPaymentStatusAndCreatedAtBefore(PaymentStatus.PENDING, threshold))
+        when(paymentRepository.findPendingBefore(threshold, 0L, Limit.of(500)))
                 .thenReturn(List.of(p1, p2));
 
-        List<PaymentService.ReconcileTarget> targets = paymentService.findPendingReconcileTargets(threshold);
+        List<PaymentService.ReconcileTarget> targets = paymentService.findPendingReconcileTargets(threshold, 0L, 500);
 
         assertThat(targets).hasSize(2);
         assertThat(targets.get(0).paymentId()).isEqualTo(1L);

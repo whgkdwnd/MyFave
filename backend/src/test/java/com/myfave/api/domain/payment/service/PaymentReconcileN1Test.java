@@ -4,7 +4,6 @@ import com.myfave.api.domain.order.entity.Order;
 import com.myfave.api.domain.order.entity.OrderType;
 import com.myfave.api.domain.order.repository.OrderRepository;
 import com.myfave.api.domain.payment.entity.Payment;
-import com.myfave.api.domain.payment.entity.PaymentStatus;
 import com.myfave.api.domain.payment.repository.PaymentRepository;
 import com.myfave.api.domain.user.entity.User;
 import com.myfave.api.domain.user.repository.UserRepository;
@@ -14,14 +13,17 @@ import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Limit;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,7 +79,7 @@ class PaymentReconcileN1Test {
         ZonedDateTime threshold = ZonedDateTime.now().plusHours(1);
 
         long start = System.nanoTime();
-        List<PaymentService.ReconcileTarget> targets = paymentService.findPendingReconcileTargets(threshold);
+        List<PaymentService.ReconcileTarget> targets = paymentService.findPendingReconcileTargets(threshold, 0L, 1000);
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
         long queryCount = stats.getPrepareStatementCount();
@@ -108,7 +110,7 @@ class PaymentReconcileN1Test {
 
         // Payment 전체 로드 (1쿼리) → 각 payment.getOrder() 접근 (batch_fetch_size=100으로 묶임)
         List<Payment> payments = paymentRepository
-                .findByPaymentStatusAndCreatedAtBefore(PaymentStatus.PENDING, ZonedDateTime.now().plusHours(1));
+                .findPendingBefore(ZonedDateTime.now().plusHours(1), 0L, Limit.of(1000));
 
         for (Payment p : payments) {
             // LAZY → 첫 접근 시 batch 로딩 (최대 100개씩 IN 쿼리)
@@ -123,6 +125,27 @@ class PaymentReconcileN1Test {
                 paymentCount, queryCount, expectedOrderBatches);
 
         assertThat(queryCount).isEqualTo(expectedTotal);
+    }
+
+    @Test
+    @DisplayName("findPendingReconcileTargets: ID 순으로 limit건씩, afterPaymentId 다음부터 조회한다")
+    void findTargets_respectsLimitAndAfterId() {
+        User user = persistUser();
+        List<Long> ids = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            ids.add(persistPendingPayment(persistOrder(user, i), i).getPaymentId());
+        }
+        em.clear();
+        ZonedDateTime threshold = ZonedDateTime.now().plusHours(1);
+
+        assertThat(targetIds(threshold, ids.get(0) - 1, 2)).isEqualTo(ids.subList(0, 2));
+        assertThat(targetIds(threshold, ids.get(1), 2)).isEqualTo(ids.subList(2, 4));
+        assertThat(targetIds(threshold, ids.get(3), 2)).isEqualTo(ids.subList(4, 5));
+    }
+
+    private List<Long> targetIds(ZonedDateTime threshold, long afterId, int limit) {
+        return paymentService.findPendingReconcileTargets(threshold, afterId, limit).stream()
+                .map(PaymentService.ReconcileTarget::paymentId).toList();
     }
 
     // ─── 픽스처 헬퍼 ─────────────────────────────────────────────────────────
