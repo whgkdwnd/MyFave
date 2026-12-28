@@ -12,6 +12,7 @@ import com.myfave.api.domain.product.repository.ProductLikeRepository;
 import com.myfave.api.domain.product.repository.ProductRepository;
 import com.myfave.api.domain.user.entity.User;
 import com.myfave.api.domain.user.repository.UserRepository;
+import com.myfave.api.global.common.CursorResponse;
 import com.myfave.api.global.error.CustomException;
 import com.myfave.api.global.error.ErrorCode;
 import com.myfave.api.global.util.S3UploadService;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +38,7 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private static final int MAX_PAGE_SIZE = 100;
+    private static final ZonedDateTime FIRST_PAGE_ANCHOR = ZonedDateTime.parse("9999-12-31T00:00:00Z");
     private static final Set<String> SORTABLE_FIELDS = Set.of("createdAt", "likeCount");
 
     private final ProductRepository productRepository; //상품 데이터
@@ -67,6 +70,32 @@ public class ProductService {
                 ProductResponse.from(product, thumbnails.get(product.getProductId())));
 
         return ProductListResponse.from(responsePage);
+    }
+
+    // 3-1-2. 상품 목록 커서 조회 (최신순)
+    public CursorResponse<ProductResponse> getProductsByCursor(CategoryCode categoryCode, Long cursor, int size) {
+        // 첫 페이지는 어떤 상품보다도 뒤인 시각을 기준점으로 삼는다
+        ZonedDateTime createdAt = FIRST_PAGE_ANCHOR;
+        long productId = Long.MAX_VALUE;
+        if (cursor != null) {
+            createdAt = productRepository.findCreatedAtById(cursor)
+                    .orElseThrow(() -> new CustomException(ErrorCode.COMMON_INVALID_INPUT));
+            productId = cursor;
+        }
+
+        // hasNext 판별 위해 1개 더 조회
+        int limit = Math.clamp(size, 1, MAX_PAGE_SIZE);
+        List<Product> rows = categoryCode == null || categoryCode == CategoryCode.ALL
+                ? productRepository.findLatestBefore(createdAt, productId, limit + 1)
+                : productRepository.findLatestBeforeInCategory(categoryCode.name(), createdAt, productId, limit + 1);
+
+        boolean hasNext = rows.size() > limit;
+        List<Product> products = hasNext ? rows.subList(0, limit) : rows;
+        Map<Long, String> thumbnails = findThumbnails(products);
+        List<ProductResponse> items = products.stream()
+                .map(product -> ProductResponse.from(product, thumbnails.get(product.getProductId())))
+                .toList();
+        return CursorResponse.of(items, hasNext ? products.get(limit - 1).getProductId() : null, hasNext);
     }
 
     // 3-2. 상품 상세 조회 (userId: 비로그인 시 null → liked=false)

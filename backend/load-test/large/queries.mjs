@@ -4,9 +4,12 @@ const P = 'p.product_id,p.category_code,p.condition_code,p.created_at,p.deleted_
 const I = 'i.product_img_id,i.created_at,i.image_url,i.is_main,i.product_id,i.sort_order,i.updated_at';
 const O = 'o.orders_id,o.created_at,o.final_payment_id,o.order_number,o.order_status,o.order_type,o.updated_at,o.user_id,o.version';
 
-export const queries = (n) => ({
+export const queries = (n, deepAnchor) => ({
   list_first: `select ${P} from products p where p.deleted_at is null order by p.created_at desc,p.product_id desc fetch first 20 rows only`,
   list_deep: `select ${P} from products p where p.deleted_at is null order by p.created_at desc,p.product_id desc offset ${n / 2} rows fetch first 20 rows only`,
+  cursor_first: `select * from products where deleted_at is null and (created_at,product_id) < ('9999-12-31T00:00:00Z',9223372036854775807) order by created_at desc,product_id desc limit 21`,
+  // list_deep과 같은 위치(앞에서 N/2번째)의 상품을 기준점으로 쓴다
+  cursor_deep: `select * from products where deleted_at is null and (created_at,product_id) < ('${deepAnchor?.createdAt}',${deepAnchor?.productId}) order by created_at desc,product_id desc limit 21`,
   list_count: `select count(p.product_id) from products p where p.deleted_at is null`,
   list_category: `select ${P} from products p where p.category_code='TOP' and p.deleted_at is null order by p.created_at desc,p.product_id desc fetch first 20 rows only`,
   list_popular: `select ${P} from products p where p.deleted_at is null order by p.like_count desc,p.product_id desc fetch first 20 rows only`,

@@ -12,6 +12,9 @@ const PATHS = {
   list_deep: () => `/products?page=${N / 2 / 20}&size=20`,
   list_category: () => '/products?categoryCode=TOP&page=0&size=20',
   list_popular: () => '/products?sort=likeCount,desc&page=0&size=20',
+  cursor_first: () => '/products/cursor?size=20',
+  cursor_deep: () => `/products/cursor?size=20&cursor=${__ENV.CURSOR_ID}`,
+  cursor_category: () => '/products/cursor?categoryCode=TOP&size=20',
   detail: () => `/products/${__ENV.DETAIL_ID || N / 2}`,
   my_orders: () => '/orders?page=0&size=10',
 };

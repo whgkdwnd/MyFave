@@ -35,7 +35,10 @@ function scanOf(node) {
   return node.Plans.map(scanOf).join('+');
 }
 
-const all = queries(n);
+// 커서 측정 기준점: list_deep의 OFFSET 바로 앞 상품
+const [createdAt, productId] = psql(`select created_at, product_id from products where deleted_at is null
+  order by created_at desc, product_id desc offset ${n / 2 - 1} limit 1`).trim().split('|');
+const all = queries(n, { createdAt, productId });
 const names = args.only ? args.only.split(',') : Object.keys(all);
 const rows = ['query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan'];
 const plans = {};
