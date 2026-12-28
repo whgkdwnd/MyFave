@@ -1,1 +1,0 @@
-{"label":"final-check","n":10000000,"endpoint":"my_orders","vus":10,"requests":372,"rps":17.86,"p50":208.9,"p95":710.9,"p99":11537.6,"max":11540,"error_rate":0}
