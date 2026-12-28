@@ -1,14 +1,15 @@
 // 측정 대상 SQL — Hibernate가 실제로 보내는 문장과 같은 형태를 유지한다 (org.hibernate.SQL 로그 기준).
+// baseline 결과는 product_id 보조 정렬을 추가하기 전 문장으로 측정했다.
 const P = 'p.product_id,p.category_code,p.condition_code,p.created_at,p.deleted_at,p.description,p.is_soldout,p.like_count,p.price,p.product_name,p.short_review,p.size,p.stock_quantity,p.updated_at,p.user_id,p.view_count';
 const I = 'i.product_img_id,i.created_at,i.image_url,i.is_main,i.product_id,i.sort_order,i.updated_at';
 const O = 'o.orders_id,o.created_at,o.final_payment_id,o.order_number,o.order_status,o.order_type,o.updated_at,o.user_id,o.version';
 
 export const queries = (n) => ({
-  list_first: `select ${P} from products p where p.deleted_at is null order by p.created_at desc fetch first 20 rows only`,
-  list_deep: `select ${P} from products p where p.deleted_at is null order by p.created_at desc offset ${n / 2} rows fetch first 20 rows only`,
+  list_first: `select ${P} from products p where p.deleted_at is null order by p.created_at desc,p.product_id desc fetch first 20 rows only`,
+  list_deep: `select ${P} from products p where p.deleted_at is null order by p.created_at desc,p.product_id desc offset ${n / 2} rows fetch first 20 rows only`,
   list_count: `select count(p.product_id) from products p where p.deleted_at is null`,
-  list_category: `select ${P} from products p where p.category_code='TOP' and p.deleted_at is null order by p.created_at desc fetch first 20 rows only`,
-  list_popular: `select ${P} from products p where p.deleted_at is null order by p.like_count desc fetch first 20 rows only`,
+  list_category: `select ${P} from products p where p.category_code='TOP' and p.deleted_at is null order by p.created_at desc,p.product_id desc fetch first 20 rows only`,
+  list_popular: `select ${P} from products p where p.deleted_at is null order by p.like_count desc,p.product_id desc fetch first 20 rows only`,
   thumb_one: `select ${I} from product_images i where i.product_id=${n} and i.is_main`,
   detail: `select ${P} from products p where p.product_id=${n / 2} and p.deleted_at is null`,
   detail_images: `select ${I} from product_images i where i.product_id=${n / 2} order by i.sort_order`,

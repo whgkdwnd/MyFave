@@ -57,6 +57,34 @@ class ProductServiceListTest {
         assertThat(thumbnailOf(content, withoutMain)).isNull();
     }
 
+    @Test
+    @DisplayName("허용하지 않은 정렬 필드는 오류 대신 최신순으로 처리한다")
+    void getProducts_unknownSortField_fallsBackToLatest() {
+        persistProducts(3, false);
+
+        assertThat(ids("foo,desc", 20)).isEqualTo(ids("createdAt,desc", 20));
+    }
+
+    @Test
+    @DisplayName("생성 시각이 같으면 상품 ID 내림차순으로 순서가 고정된다")
+    void getProducts_sameCreatedAt_ordersByIdDesc() {
+        List<Long> created = persistProducts(3, false).stream().map(Product::getProductId).toList();
+        em.flush();
+        // 같은 시각 + 물리적 순서를 뒤섞기 위해 가운데 → 처음 → 끝 순으로 갱신
+        for (Long id : List.of(created.get(1), created.get(0), created.get(2))) {
+            em.createNativeQuery("UPDATE products SET created_at = '2999-01-01T00:00:00Z' WHERE product_id = :id")
+                    .setParameter("id", id).executeUpdate();
+        }
+
+        assertThat(ids(null, 3)).containsExactly(created.get(2), created.get(1), created.get(0));
+    }
+
+    @Test
+    @DisplayName("페이지 크기는 최대 100으로 제한한다")
+    void getProducts_hugeSize_isCappedAt100() {
+        assertThat(productService.getProducts(null, 0, 1_000_000, null).getSize()).isEqualTo(100);
+    }
+
     // ─── 헬퍼 ───────────────────────────────────────────────────────────────
 
     private static String thumbnailOf(List<ProductResponse> content, Product product) {
@@ -64,6 +92,11 @@ class ProductServiceListTest {
                 .filter(p -> p.getId().equals(product.getProductId()))
                 .findFirst().orElseThrow()
                 .getThumbnailUrl();
+    }
+
+    private List<Long> ids(String sort, int size) {
+        return productService.getProducts(CategoryCode.TOP, 0, size, sort).getContent().stream()
+                .map(ProductResponse::getId).toList();
     }
 
     private long countQueries(int size) {

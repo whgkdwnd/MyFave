@@ -27,12 +27,16 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductService {
+
+    private static final int MAX_PAGE_SIZE = 100;
+    private static final Set<String> SORTABLE_FIELDS = Set.of("createdAt", "likeCount");
 
     private final ProductRepository productRepository; //상품 데이터
     private final ProductImageRepository productImageRepository; //이미지 데이터
@@ -47,7 +51,7 @@ public class ProductService {
     // 3-1. 상품 목록 조회
     public ProductListResponse getProducts(CategoryCode categoryCode, int page, int size, String sort) {
         Sort sorting = resolveSort(sort);
-        Pageable pageable = PageRequest.of(page, size, sorting);
+        Pageable pageable = PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE), sorting);
 
         Page<Product> productPage;
         //1. 카테고리가 없거나 all 이면 전체에서 꺼내기
@@ -213,18 +217,16 @@ public class ProductService {
                         (first, ignored) -> first)); // 대표가 둘 이상 등록돼 있어도 목록은 실패하지 않게
     }
 
-    // 정렬 파라미터("price,asc" 등)를 JPA Sort 객체로 변환 (기본값: 최신순)
+    // 정렬 파라미터("likeCount,desc" 등)를 JPA Sort 객체로 변환 (기본값: 최신순)
+    // 인덱스가 받쳐주는 필드만 허용 — 그 외 필드는 전체 정렬이 필요해 대용량에서 장애로 이어진다
+    // productId 보조 정렬: 값이 같은 상품의 순서를 고정해 페이지 사이 중복·누락을 막는다
     private Sort resolveSort(String sort) {
-        if (sort == null || sort.isBlank()) {
-            return Sort.by(Sort.Direction.DESC, "createdAt");
+        String[] parts = sort == null ? new String[0] : sort.split(",");
+        String field = parts.length == 2 ? parts[0].trim() : "";
+        if (!SORTABLE_FIELDS.contains(field)) {
+            return Sort.by(Sort.Direction.DESC, "createdAt", "productId");
         }
-        String[] parts = sort.split(",");
-        if (parts.length != 2) {
-            return Sort.by(Sort.Direction.DESC, "createdAt");
-        }
-        String field = parts[0].trim();
-        String direction = parts[1].trim().toLowerCase();
-        Sort.Direction dir = "asc".equals(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
-        return Sort.by(dir, field);
+        Sort.Direction dir = "asc".equalsIgnoreCase(parts[1].trim()) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return Sort.by(dir, field, "productId");
     }
 }

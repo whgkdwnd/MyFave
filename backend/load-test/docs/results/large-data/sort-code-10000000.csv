@@ -1,0 +1,4 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+list_first,1959.35,1943.30,1975.53,13904,387849,Seq Scan
+list_category,962.62,931.33,982.51,14480,387273,Seq Scan
+list_popular,0.22,0.20,0.22,36,0,Index Scan(idx_products_like_count)
