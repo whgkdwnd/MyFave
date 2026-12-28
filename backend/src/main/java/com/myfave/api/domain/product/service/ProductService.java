@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -56,12 +58,9 @@ public class ProductService {
             productPage = productRepository.findByCategoryCodeAndDeletedAtIsNull(categoryCode, pageable);
         }
         // 꺼낸 상품에 각각 대표 이미지 붙이기
-        Page<ProductResponse> responsePage = productPage.map(product -> {
-            String thumbnailUrl = productImageRepository.findByProductAndIsMainTrue(product)
-                    .map(ProductImage::getImageUrl)
-                    .orElse(null);
-            return ProductResponse.from(product, thumbnailUrl);
-        });
+        Map<Long, String> thumbnails = findThumbnails(productPage.getContent());
+        Page<ProductResponse> responsePage = productPage.map(product ->
+                ProductResponse.from(product, thumbnails.get(product.getProductId())));
 
         return ProductListResponse.from(responsePage);
     }
@@ -200,6 +199,18 @@ public class ProductService {
         if (!influencerUserId.equals(userId)) {
             throw new CustomException(ErrorCode.AUTH_FORBIDDEN);
         }
+    }
+
+    // 상품 ID → 대표 이미지 URL. 상품 수와 관계없이 쿼리 1번 (대표 이미지가 없는 상품은 맵에 없음)
+    private Map<Long, String> findThumbnails(List<Product> products) {
+        if (products.isEmpty()) {
+            return Map.of();
+        }
+        return productImageRepository.findByProductInAndIsMainTrue(products).stream()
+                .collect(Collectors.toMap(
+                        image -> image.getProduct().getProductId(),
+                        ProductImage::getImageUrl,
+                        (first, ignored) -> first)); // 대표가 둘 이상 등록돼 있어도 목록은 실패하지 않게
     }
 
     // 정렬 파라미터("price,asc" 등)를 JPA Sort 객체로 변환 (기본값: 최신순)
