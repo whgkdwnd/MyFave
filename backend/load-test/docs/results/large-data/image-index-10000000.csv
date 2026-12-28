@@ -1,0 +1,3 @@
+query,median_ms,min_ms,max_ms,hit_blocks,read_blocks,scan
+thumb_one,0.16,0.14,0.17,8,0,Index Scan(idx_product_images_product)
+detail_images,0.16,0.13,0.18,8,0,Index Scan(idx_product_images_product)
